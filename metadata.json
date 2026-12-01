@@ -1,0 +1,6 @@
+{
+  "name": "Taman Tuk Sewu — Kolam Renang Mata Air & Area Bermain Anak",
+  "description": "Website informasi resmi wisata keluarga Taman Tuk Sewu di Sumbang, Banyumas. Kolam renang mata air alami tanpa kaporit, ember tumpah, area bermain anak, harga tiket, jam buka, dan lokasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
