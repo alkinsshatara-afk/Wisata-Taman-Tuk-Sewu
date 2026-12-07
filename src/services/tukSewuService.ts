@@ -98,7 +98,7 @@ function mapSiteProfile(row: RawRow): SiteProfileData {
   return {
     id: pickString(row, ['id'], 'profile-1'),
     siteName: pickString(row, ['site_name', 'name', 'nama', 'title', 'judul'], 'Taman Tuk Sewu'),
-    tagline: pickString(row, ['tagline', 'subtitle', 'subjudul'], 'Wisata Kolam Renang Mata Air & Area Bermain Anak'),
+    tagline: pickString(row, ['tagline', 'subtitle', 'subjudul', 'category', 'kategori'], 'Wisata Kolam Renang Mata Air & Area Bermain Anak'),
     description: pickString(
       row,
       ['description', 'deskripsi', 'about', 'tentang', 'profile', 'summary', 'ringkasan'],
@@ -122,7 +122,7 @@ function mapFacility(row: RawRow, index: number): FacilityRecord {
     description: pickString(row, ['description', 'deskripsi', 'keterangan', 'details'], ''),
     detailInfo: pickString(row, ['detail_info', 'note', 'catatan', 'fee_info', 'status_text'], 'Tersedia di lokasi'),
     imageUrl: pickNullableString(row, ['image_url', 'photo_url', 'foto_url', 'media_url', 'thumbnail_url']),
-    sortOrder: pickNumber(row, ['sort_order', 'order_index', 'urutan'], index),
+    sortOrder: pickNumber(row, ['display_order', 'sort_order', 'order_index', 'urutan'], index),
   };
 }
 
@@ -130,21 +130,23 @@ function mapTicketPrice(row: RawRow, index: number): TicketPriceRecord {
   const priceIdr = pickNullableNumber(row, ['price', 'harga', 'price_idr', 'amount', 'tarif']);
   return {
     id: pickString(row, ['id'], `ticket-${index}`),
-    name: pickString(row, ['name', 'nama', 'ticket_name', 'category', 'kategori', 'title'], `Tiket ${index + 1}`),
+    name: pickString(row, ['label', 'name', 'nama', 'ticket_name', 'category', 'kategori', 'title'], `Tiket ${index + 1}`),
     criteria: pickString(row, ['criteria', 'kriteria', 'age_group', 'usia', 'subtitle', 'ketentuan'], ''),
     priceIdr,
     formattedPrice: formatIdrPrice(priceIdr),
     unit: pickString(row, ['unit', 'satuan'], 'per orang'),
     notes: pickString(row, ['description', 'deskripsi', 'notes', 'catatan', 'keterangan'], 'Pembayaran tunai di loket lokasi.'),
-    sortOrder: pickNumber(row, ['sort_order', 'order_index', 'urutan'], index),
+    sortOrder: pickNumber(row, ['display_order', 'sort_order', 'order_index', 'urutan'], index),
   };
 }
+
+const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
 function mapOperatingHour(row: RawRow, index: number): OperatingHourRecord {
   const explicitHours = pickString(row, ['hours', 'jam_operasional', 'hours_label', 'time_range', 'waktu'], '');
   const openTime = pickString(row, ['open_time', 'jam_buka', 'opening_time', 'start_time'], '');
   const closeTime = pickString(row, ['close_time', 'jam_tutup', 'closing_time', 'end_time'], '');
-  const isClosed = Boolean(row['is_closed'] === true || row['tutup'] === true);
+  const isClosed = Boolean(row['is_closed'] === true || row['tutup'] === true || row['is_open'] === false);
 
   let hoursLabel = explicitHours;
   if (!hoursLabel && openTime && closeTime) {
@@ -153,13 +155,17 @@ function mapOperatingHour(row: RawRow, index: number): OperatingHourRecord {
     hoursLabel = 'Tutup';
   }
 
+  const dayIndex = pickNullableNumber(row, ['day_of_week']);
+  const dayFromIndex =
+    dayIndex !== null && dayIndex >= 0 && dayIndex < DAY_NAMES_ID.length ? DAY_NAMES_ID[dayIndex] : '';
+
   return {
     id: pickString(row, ['id'], `hours-${index}`),
-    dayLabel: pickString(row, ['day_label', 'day_of_week', 'day', 'hari', 'name', 'nama'], 'Setiap Hari'),
+    dayLabel: pickString(row, ['day_label', 'day', 'hari', 'name', 'nama'], dayFromIndex || 'Setiap Hari'),
     hoursLabel: hoursLabel || '07.00 – 17.00 WIB',
     isClosed,
     notes: pickString(row, ['notes', 'catatan', 'description', 'deskripsi', 'keterangan'], ''),
-    sortOrder: pickNumber(row, ['sort_order', 'order_index', 'urutan'], index),
+    sortOrder: pickNumber(row, ['display_order', 'sort_order', 'order_index', 'urutan', 'day_of_week'], index),
   };
 }
 
@@ -200,7 +206,7 @@ function mapSocialLink(row: RawRow, index: number): SocialLinkRecord {
     label,
     value: value || rawUrl || platform,
     url: normalizeSocialUrl(platform, rawUrl, value),
-    sortOrder: pickNumber(row, ['sort_order', 'order_index', 'urutan'], index),
+    sortOrder: pickNumber(row, ['display_order', 'sort_order', 'order_index', 'urutan'], index),
   };
 }
 
@@ -213,7 +219,7 @@ function mapGalleryItem(row: RawRow, index: number): GalleryRecord {
     caption: pickString(row, ['caption', 'description', 'deskripsi', 'keterangan'], ''),
     imageUrl: pickNullableString(row, ['image_url', 'media_url', 'photo_url', 'foto_url', 'url', 'src']),
     mediaType: rawMediaType.includes('video') ? 'video' : 'image',
-    sortOrder: pickNumber(row, ['sort_order', 'order_index', 'urutan'], index),
+    sortOrder: pickNumber(row, ['display_order', 'sort_order', 'order_index', 'urutan'], index),
   };
 }
 
