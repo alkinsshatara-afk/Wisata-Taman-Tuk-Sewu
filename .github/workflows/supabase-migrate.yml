@@ -15,6 +15,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || 'guefcqhtfxfewtsjsmnq' }}
     steps:
       - name: Checkout repository
@@ -29,4 +30,4 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
       - name: Push pending migrations
-        run: supabase db push --remote=guefcqhtfxfewtsjsmnq --yes
+        run: supabase db push --remote="$SUPABASE_DB_URL" --yes
