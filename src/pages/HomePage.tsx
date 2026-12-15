@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Banknote, Clock, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Banknote, Clock, Film, MapPin, Navigation, Sparkles } from 'lucide-react';
 import { useTukSewuData } from '../context/TukSewuDataContext';
 import { siteData } from '../data/siteData';
 import { MediaFrame } from '../components/MediaFrame';
 import { DraftTag } from '../components/DraftTag';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
+import { LokasiKamiSection } from '../components/LokasiKamiSection';
 
 const ACCENT_SURFACE_MAP = [
   'border-[#0369A1]/20 bg-gradient-to-br from-[#F0F9FF] to-white',
@@ -27,6 +28,23 @@ export function HomePage() {
   const kolamMataAir = siteData.attractions[0];
   const emberTumpah = siteData.attractions[1];
   const areaBermain = siteData.attractions[2];
+  const featuredVideo = siteData.videos[0];
+  const galleryPreviewItems =
+    gallery.data.length > 0
+      ? gallery.data.slice(0, 3).map((item) => ({
+          id: item.id,
+          title: item.title,
+          imageUrl: item.imageUrl,
+          caption: item.caption || item.title,
+          objectFit: 'cover' as const,
+        }))
+      : siteData.gallery.slice(0, 3).map((item) => ({
+          id: item.id,
+          title: item.title,
+          imageUrl: item.imageSrc,
+          caption: item.title,
+          objectFit: 'cover' as const,
+        }));
 
   const primaryHours = operating_hours.data[0];
 
@@ -80,10 +98,12 @@ export function HomePage() {
 
             <div className="lg:col-span-6">
               <MediaFrame
-                src={profile?.heroImageUrl || kolamMataAir.imageSrc}
-                alt={kolamMataAir.imageAlt}
-                isPlaceholder={!profile?.heroImageUrl}
-                aspectClassName="aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[380px]"
+                src={profile?.heroImageUrl || siteData.branding.heroPhotoSrc}
+                alt={siteData.branding.heroPhotoAlt}
+                isPlaceholder={false}
+                eager
+                overlayLabel="Suasana Asli · Wahana Ember Tumpah & Kolam Keluarga Taman Tuk Sewu"
+                aspectClassName="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[380px]"
                 className="h-full rounded-xl border border-[#06B6D4]/30"
               />
             </div>
@@ -447,13 +467,14 @@ export function HomePage() {
               />
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                {gallery.data.slice(0, 3).map((item) => (
+                {galleryPreviewItems.map((item) => (
                   <MediaFrame
                     key={item.id}
                     src={item.imageUrl}
                     alt={item.title}
                     title={item.title}
-                    caption={item.title}
+                    caption={item.caption}
+                    objectFit={item.objectFit}
                     isPlaceholder={false}
                     frameLabel="Foto belum tersedia"
                     aspectClassName="aspect-[4/3]"
@@ -466,7 +487,66 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* H. Ajakan Berkunjung (Visit Us CTA) */}
+      {/* G2. Video Suasana Taman Tuk Sewu */}
+      {featuredVideo && (
+        <section
+          aria-labelledby="home-video-heading"
+          className="border-t border-slate-200 bg-gradient-to-br from-[#F8FAFC] via-white to-[#F0F9FF]/60"
+        >
+          <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D9488]">
+                  <Film className="h-4 w-4" aria-hidden="true" />
+                  <span>Video Profil Wisata</span>
+                </div>
+                <h2
+                  id="home-video-heading"
+                  className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl"
+                >
+                  {siteData.videoSection.title}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#475569]">
+                  {featuredVideo.caption}
+                </p>
+                <div className="mt-6">
+                  <Link
+                    to="/gallery"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#0369A1]/30 bg-white px-4 py-2 text-sm font-semibold text-[#0369A1] transition-colors hover:bg-[#F0F9FF]"
+                  >
+                    <span>Lihat Galeri Video Lengkap</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="overflow-hidden rounded-xl border border-[#06B6D4]/30 bg-slate-950 shadow-sm">
+                  <video
+                    src={featuredVideo.src}
+                    poster={featuredVideo.poster}
+                    controls
+                    muted
+                    playsInline
+                    preload="none"
+                    aria-label={featuredVideo.title}
+                    className="aspect-video w-full bg-slate-950 object-contain"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* H1. Section Lokasi Kami (Google Maps Embed & Petunjuk Arah) */}
+      <LokasiKamiSection
+        address={profile?.address}
+        plusCode={profile?.plusCode}
+        mapsUrl={profile?.mapsUrl}
+      />
+
+      {/* H2. Ajakan Berkunjung (Visit Us CTA) */}
       <section className="border-t border-slate-200 bg-gradient-to-r from-[#0C4A6E] via-[#0369A1] to-[#0D9488] text-white">
         <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -496,17 +576,15 @@ export function HomePage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-              {profile?.mapsUrl && (
-                <a
-                  href={profile.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-5 py-2.5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#FBBF24] whitespace-nowrap"
-                >
-                  <span>Buka Google Maps</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              )}
+              <a
+                href={profile?.mapsUrl || siteData.contact.mapsDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#F59E0B] px-5 py-2.5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#FBBF24] whitespace-nowrap"
+              >
+                <Navigation className="h-4 w-4" aria-hidden="true" />
+                <span>Buka Petunjuk Arah</span>
+              </a>
               <Link
                 to="/visit"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap"

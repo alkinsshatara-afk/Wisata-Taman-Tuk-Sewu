@@ -94,9 +94,14 @@ export function AboutPage() {
 
               <div className="lg:col-span-6">
                 <MediaFrame
-                  src={profile.aboutImageUrl || profile.heroImageUrl || siteData.about.imageSrc}
-                  alt={siteData.about.imageAlt}
-                  isPlaceholder={!profile.aboutImageUrl && !profile.heroImageUrl}
+                  src={profile.aboutImageUrl || profile.heroImageUrl || siteData.branding.heroPhotoSrc}
+                  alt={
+                    profile.aboutImageUrl || profile.heroImageUrl
+                      ? siteData.about.imageAlt
+                      : siteData.branding.heroPhotoAlt
+                  }
+                  caption="Dokumentasi asli kawasan Taman Tuk Sewu, Desa Susukan, Sumbang, Banyumas."
+                  isPlaceholder={false}
                   aspectClassName="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[360px]"
                   className="h-full rounded-xl border border-[#10B981]/30"
                 />

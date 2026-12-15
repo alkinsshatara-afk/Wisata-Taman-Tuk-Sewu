@@ -10,6 +10,9 @@ interface MediaFrameProps {
   className?: string;
   isPlaceholder?: boolean;
   frameLabel?: string;
+  objectFit?: 'cover' | 'contain';
+  eager?: boolean;
+  overlayLabel?: string;
 }
 
 export function MediaFrame({
@@ -21,9 +24,13 @@ export function MediaFrame({
   className = '',
   isPlaceholder = false,
   frameLabel = 'Menunggu Foto Resmi Taman Tuk Sewu',
+  objectFit = 'cover',
+  eager = false,
+  overlayLabel,
 }: MediaFrameProps) {
   const [hasError, setHasError] = useState(false);
   const showFallback = !src || hasError;
+  const fitClass = objectFit === 'contain' ? 'object-contain bg-slate-950/90' : 'object-cover';
 
   return (
     <figure className={`group relative overflow-hidden bg-[#F8FAFC] ${className}`}>
@@ -34,15 +41,22 @@ export function MediaFrame({
               src={src}
               alt={alt}
               referrerPolicy="no-referrer"
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={eager ? 'high' : undefined}
               onError={() => setHasError(true)}
-              className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+              className={`h-full w-full ${fitClass} transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]`}
             />
             {isPlaceholder && (
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0C4A6E]/85 via-[#0C4A6E]/40 to-transparent px-4 pb-3 pt-10">
                 <p className="text-xs font-medium text-white/95">
                   Foto Ilustrasi · Segera Diganti Foto Resmi Taman Tuk Sewu
                 </p>
+              </div>
+            )}
+            {!isPlaceholder && overlayLabel && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F172A]/80 via-[#0F172A]/30 to-transparent px-4 pb-3 pt-10">
+                <p className="text-xs font-medium text-white/95">{overlayLabel}</p>
               </div>
             )}
           </>

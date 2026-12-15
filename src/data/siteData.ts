@@ -1,12 +1,8 @@
 /**
  * DATA TERPUSAT WEBSITE RESMI TAMAN TUK SEWU (SUMBANG, BANYUMAS)
  * ============================================================================
- * Seluruh informasi wahana, fasilitas, harga tiket resmi, jam buka, sejarah,
- * alamat lengkap, tautan Google Maps, WhatsApp, Instagram, dan TikTok dikelola
- * dalam satu file ini agar mudah diperbarui oleh pengelola.
- *
- * Catatan Foto: Gambar di `/src/assets/images/` masih berupa visual ilustrasi.
- * Ganti path `imageSrc` dengan dokumentasi foto asli Taman Tuk Sewu bila tersedia.
+ * Menyimpan aset foto, video, branding, lokasi Google Maps resmi, serta data
+ * fallback wahana/FAQ agar website tetap rapi sambil tersinkronisasi dengan Supabase.
  */
 
 export interface TicketTier {
@@ -77,7 +73,24 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface VideoAssetItem {
+  id: string;
+  title: string;
+  caption: string;
+  src: string;
+  poster: string;
+  durationLabel: string;
+}
+
 export interface SiteData {
+  branding: {
+    logoSrc: string;
+    logoAlt: string;
+    heroPhotoSrc: string;
+    heroPhotoAlt: string;
+    entranceBannerSrc: string;
+    entranceBannerAlt: string;
+  };
   brand: {
     shortName: string;
     fullName: string;
@@ -126,11 +139,13 @@ export interface SiteData {
     statusLabel: string;
     embedUrl: string | null;
   };
+  videos: VideoAssetItem[];
   contact: {
     address: string;
     plusCode: string;
     regionNote: string;
     mapsDirectUrl: string;
+    mapsEmbedUrl: string;
     whatsappDisplay: string;
     whatsappUrl: string;
     instagramHandle: string;
@@ -142,6 +157,14 @@ export interface SiteData {
 }
 
 export const siteData: SiteData = {
+  branding: {
+    logoSrc: '/images/branding/logo-taman-tuk-sewu.jpg',
+    logoAlt: 'Logo resmi Kolam Renang Taman Tuk Sewu Lembuayu Susukan Sumbang',
+    heroPhotoSrc: '/images/gallery/ember-tumpah.jpg',
+    heroPhotoAlt: 'Suasana kolam renang keluarga dan wahana ember tumpah di Taman Tuk Sewu',
+    entranceBannerSrc: '/images/hero/gerbang-taman-tuk-sewu.jpg',
+    entranceBannerAlt: 'Tampak depan papan nama Wisata Air Taman Tuk Sewu & Playground',
+  },
   brand: {
     shortName: 'Taman Tuk Sewu',
     fullName: 'Taman Tuk Sewu — Kolam Renang Mata Air & Area Bermain Anak',
@@ -271,10 +294,9 @@ export const siteData: SiteData = {
         { label: 'Suasana', value: 'Ceria dan menyegarkan untuk anak' },
         { label: 'Pengawasan', value: 'Dalam pengawasan orang tua/wali' },
       ],
-      // Visual ilustrasi — ganti dengan foto resmi wahana ember tumpah Taman Tuk Sewu
-      imageSrc: '/src/assets/images/tuksewu_kids_splash_1796103200851.jpg',
-      imageAlt: 'Ilustrasi wahana bermain air anak dan ember tumpah di Taman Tuk Sewu',
-      isPlaceholderImage: true,
+      imageSrc: '/images/gallery/ember-tumpah.jpg',
+      imageAlt: 'Wahana ember tumpah dan perosotan air di Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'turquoise',
     },
     {
@@ -287,13 +309,12 @@ export const siteData: SiteData = {
         'Ruang bermain anak terbuka yang melengkapi aktivitas berenang agar si kecil tetap aktif, ceria, dan nyaman menikmati waktu liburan bersama keluarga.',
       highlights: [
         { label: 'Peruntukan', value: 'Anak-anak & rekreasi keluarga' },
-        { label: 'Konsep', value: 'Area bermain terbuka bernuansa alami' },
+        { label: 'Konsep', value: 'Area bermain anak dengan mandi bola & perosotan' },
         { label: 'Lokasi', value: 'Terintegrasi dalam kawasan Taman Tuk Sewu' },
       ],
-      // Visual ilustrasi — ganti dengan foto resmi area bermain anak Taman Tuk Sewu
-      imageSrc: '/src/assets/images/tuksewu_playground_1796103199987.jpg',
-      imageAlt: 'Ilustrasi area bermain anak Taman Tuk Sewu yang penuh warna',
-      isPlaceholderImage: true,
+      imageSrc: '/images/gallery/playground.jpg',
+      imageAlt: 'Area bermain anak playground mandi bola dan perosotan di Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'coral',
     },
     {
@@ -309,10 +330,9 @@ export const siteData: SiteData = {
         { label: 'Pendaftaran & Jadwal', value: 'Hubungi WhatsApp resmi 0851-0160-9200' },
         { label: 'Keunggulan Air', value: 'Nyaman untuk belajar karena bebas kaporit' },
       ],
-      // Visual ilustrasi — ganti dengan foto resmi kegiatan les renang Taman Tuk Sewu
-      imageSrc: '/src/assets/images/tuksewu_hero_pool_1796103200134.jpg',
-      imageAlt: 'Ilustrasi aktivitas berenang di kolam mata air Taman Tuk Sewu',
-      isPlaceholderImage: true,
+      imageSrc: '/images/gallery/les-renang.jpg',
+      imageAlt: 'Kegiatan latihan les renang bersama pelatih di kolam Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'emerald',
     },
   ],
@@ -341,9 +361,9 @@ export const siteData: SiteData = {
         'Wahana air ember tumpah yang menambah keceriaan bermain air bagi anak-anak dan rombongan keluarga.',
       statusLabel: 'Tersedia · Terkonfirmasi',
       detailInfo: 'Wahana favorit anak-anak',
-      imageSrc: '/src/assets/images/tuksewu_kids_splash_1796103200851.jpg',
-      imageAlt: 'Ilustrasi wahana air anak Taman Tuk Sewu',
-      isPlaceholderImage: true,
+      imageSrc: '/images/gallery/ember-tumpah.jpg',
+      imageAlt: 'Wahana ember tumpah dan perosotan air anak di Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'turquoise',
     },
     {
@@ -355,9 +375,9 @@ export const siteData: SiteData = {
         'Area bermain anak untuk aktivitas bermain di luar kolam agar anak bebas bergerak dengan nyaman.',
       statusLabel: 'Tersedia · Terkonfirmasi',
       detailInfo: 'Ramah anak & keluarga',
-      imageSrc: '/src/assets/images/tuksewu_playground_1796103199987.jpg',
-      imageAlt: 'Ilustrasi area bermain anak Taman Tuk Sewu',
-      isPlaceholderImage: true,
+      imageSrc: '/images/gallery/playground.jpg',
+      imageAlt: 'Area bermain anak playground mandi bola di Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'amber',
     },
     {
@@ -369,9 +389,9 @@ export const siteData: SiteData = {
         'Tersedia fasilitas pembelajaran les renang. Informasi jadwal dan ketentuan dapat ditanyakan langsung ke pengelola.',
       statusLabel: 'Tersedia · Terkonfirmasi',
       detailInfo: 'Info jadwal via WhatsApp 0851-0160-9200',
-      imageSrc: null,
-      imageAlt: 'Slot foto resmi program les renang Taman Tuk Sewu',
-      isPlaceholderImage: true,
+      imageSrc: '/images/gallery/les-renang.jpg',
+      imageAlt: 'Kegiatan latihan les renang anak di Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'emerald',
     },
     {
@@ -397,9 +417,9 @@ export const siteData: SiteData = {
         'Kantin tersedia untuk memudahkan pengunjung menikmati makanan dan minuman ringan setelah beraktivitas di kolam.',
       statusLabel: 'Tersedia · Terkonfirmasi',
       detailInfo: 'Tersedia di area pengunjung',
-      imageSrc: '/src/assets/images/tuksewu_garden_seating_1796103200609.jpg',
-      imageAlt: 'Ilustrasi area santai dan kantin Taman Tuk Sewu',
-      isPlaceholderImage: true,
+      imageSrc: '/images/facilities/kantin.jpg',
+      imageAlt: 'Suasana kantin dan jajanan pengunjung di Taman Tuk Sewu',
+      isPlaceholderImage: false,
       accent: 'amber',
     },
     {
@@ -444,81 +464,92 @@ export const siteData: SiteData = {
 
   gallery: [
     {
-      id: 'gal-kolam',
-      title: 'Kolam Renang Mata Air Alami',
+      id: 'gal-ember-tumpah',
+      title: 'Wahana Ember Tumpah & Kolam Anak',
       category: 'pool',
-      categoryLabel: 'Kolam Mata Air',
-      caption: 'Visual ilustrasi — akan diganti dengan foto asli kolam mata air Taman Tuk Sewu.',
-      imageSrc: '/src/assets/images/tuksewu_hero_pool_1796103200134.jpg',
-      imageAlt: 'Ilustrasi kolam renang mata air Taman Tuk Sewu',
-      isPlaceholderVisual: true,
+      categoryLabel: 'Kolam & Wahana Air',
+      caption: 'Keceriaan anak-anak dan keluarga menikmati guyuran ember tumpah dan perosotan di Taman Tuk Sewu.',
+      imageSrc: '/images/gallery/ember-tumpah.jpg',
+      imageAlt: 'Wahana ember tumpah dan kolam anak Taman Tuk Sewu',
+      isPlaceholderVisual: false,
     },
     {
-      id: 'gal-ember-tumpah',
-      title: 'Wahana Air & Ember Tumpah',
+      id: 'gal-les-renang',
+      title: 'Latihan Les Renang di Kolam Utama',
       category: 'pool',
-      categoryLabel: 'Wahana Air',
-      caption: 'Visual ilustrasi — akan diganti dengan foto asli wahana ember tumpah Taman Tuk Sewu.',
-      imageSrc: '/src/assets/images/tuksewu_kids_splash_1796103200851.jpg',
-      imageAlt: 'Ilustrasi wahana air anak Taman Tuk Sewu',
-      isPlaceholderVisual: true,
+      categoryLabel: 'Kolam & Wahana Air',
+      caption: 'Sesi pembinaan renang anak didampingi pelatih di kolam renang Taman Tuk Sewu.',
+      imageSrc: '/images/gallery/les-renang.jpg',
+      imageAlt: 'Latihan les renang anak di kolam utama Taman Tuk Sewu',
+      isPlaceholderVisual: false,
     },
     {
       id: 'gal-playground',
-      title: 'Area Bermain Anak',
+      title: 'Area Bermain Anak (Playground)',
       category: 'playground',
       categoryLabel: 'Area Bermain',
-      caption: 'Visual ilustrasi — akan diganti dengan foto asli playground Taman Tuk Sewu.',
-      imageSrc: '/src/assets/images/tuksewu_playground_1796103199987.jpg',
-      imageAlt: 'Ilustrasi area bermain anak Taman Tuk Sewu',
-      isPlaceholderVisual: true,
+      caption: 'Wahana permainan indoor mandi bola dan perosotan ganda warna-warni untuk anak-anak.',
+      imageSrc: '/images/gallery/playground.jpg',
+      imageAlt: 'Area bermain anak playground mandi bola Taman Tuk Sewu',
+      isPlaceholderVisual: false,
     },
     {
-      id: 'gal-kantin-santai',
-      title: 'Area Santai & Kantin Keluarga',
+      id: 'gal-kantin',
+      title: 'Kantin & Area Istirahat Keluarga',
       category: 'facilities',
       categoryLabel: 'Fasilitas',
-      caption: 'Visual ilustrasi — akan diganti dengan foto asli area santai & kantin Taman Tuk Sewu.',
-      imageSrc: '/src/assets/images/tuksewu_garden_seating_1796103200609.jpg',
-      imageAlt: 'Ilustrasi area santai keluarga di Taman Tuk Sewu',
-      isPlaceholderVisual: true,
+      caption: 'Area kantin resmi yang menyediakan aneka makanan ringan, mi hangat, dan minuman segar bagi pengunjung.',
+      imageSrc: '/images/facilities/kantin.jpg',
+      imageAlt: 'Suasana pelayanan kantin Taman Tuk Sewu',
+      isPlaceholderVisual: false,
     },
     {
-      id: 'gal-aula-slot',
-      title: 'Aula Acara & Area Parkir',
-      category: 'pending',
-      categoryLabel: 'Dokumentasi Menyusul',
-      caption: 'Bingkai foto siap diisi dokumentasi asli Aula Acara dan Area Parkir Taman Tuk Sewu.',
-      imageSrc: null,
-      imageAlt: 'Slot foto asli aula acara dan area parkir Taman Tuk Sewu',
-      isPlaceholderVisual: true,
-    },
-    {
-      id: 'gal-gerbang-slot',
-      title: 'Gerbang Masuk & Loket Tiket',
-      category: 'pending',
-      categoryLabel: 'Dokumentasi Menyusul',
-      caption: 'Bingkai foto siap diisi dokumentasi asli pintu masuk dan loket tunai Taman Tuk Sewu.',
-      imageSrc: null,
-      imageAlt: 'Slot foto asli gerbang masuk dan loket Taman Tuk Sewu',
-      isPlaceholderVisual: true,
+      id: 'gal-gerbang',
+      title: 'Tampak Depan Wisata Air Taman Tuk Sewu',
+      category: 'facilities',
+      categoryLabel: 'Fasilitas',
+      caption: 'Papan nama dan area pintu masuk utama Wisata Air Taman Tuk Sewu & Playground di Sumbang, Banyumas.',
+      imageSrc: '/images/hero/gerbang-taman-tuk-sewu.jpg',
+      imageAlt: 'Tampak depan gerbang Wisata Air Taman Tuk Sewu & Playground',
+      isPlaceholderVisual: false,
     },
   ],
 
   videoSection: {
-    title: 'Cuplikan Video & Reels Resmi',
+    title: 'Cuplikan Video Suasana Taman Tuk Sewu',
     description:
-      'Ikuti keseruan terbaru di Instagram @tamantuksewu_ dan TikTok @taman_tuk_sewu. Slot pemutar video di sini siap dihubungkan dengan tautan video pilihan pengelola.',
-    statusLabel: 'Tautan Video Embed Menunggu Pilihan Pengelola',
-    embedUrl: null,
+      'Saksikan langsung keseruan bermain air dan suasana alami di Taman Tuk Sewu, Sumbang, Banyumas.',
+    statusLabel: 'Video Resmi Taman Tuk Sewu',
+    embedUrl: '/videos/taman-tuk-sewu-1.mp4',
   },
+
+  videos: [
+    {
+      id: 'vid-tuksewu-1',
+      title: 'Profil & Suasana Wisata Air Taman Tuk Sewu',
+      caption: 'Gambaran suasana kolam, wahana air, dan aktivitas keluarga di Taman Tuk Sewu (29 detik · 720p).',
+      src: '/videos/taman-tuk-sewu-1.mp4',
+      poster: '/images/gallery/ember-tumpah.jpg',
+      durationLabel: '00:29',
+    },
+    {
+      id: 'vid-tuksewu-2',
+      title: 'Keseruan Bermain Air & Playground Keluarga',
+      caption: 'Cuplikan aktivitas pengunjung dan fasilitas wisata Taman Tuk Sewu Sumbang, Banyumas (30 detik · 720p).',
+      src: '/videos/taman-tuk-sewu-2.mp4',
+      poster: '/images/hero/gerbang-taman-tuk-sewu.jpg',
+      durationLabel: '00:30',
+    },
+  ],
 
   contact: {
     address:
       'Dusun Lembuayu RT 01 RW 03, Dusun II / III, Desa Susukan, Kec. Sumbang, Kabupaten Banyumas, Jawa Tengah 53183',
     plusCode: 'J7WQ+CMP',
     regionNote: 'Waktu Indonesia Barat (WIB)',
-    mapsDirectUrl: 'https://share.google/rgFXr4kVSxLtwcV3D',
+    mapsDirectUrl: 'https://maps.app.goo.gl/vjpvxFh1RrMGp87TA',
+    mapsEmbedUrl:
+      'https://maps.google.com/maps?q=J7WQ%2BCMP+Kolam+renang+tuk+sewu,+Dusun+II,+Susukan,+Kec.+Sumbang,+Kabupaten+Banyumas,+Jawa+Tengah+53183&t=&z=16&ie=UTF8&iwloc=&output=embed',
     whatsappDisplay: '+62 851-0160-9200 (0851-0160-9200)',
     whatsappUrl: 'https://wa.me/6285101609200',
     instagramHandle: '@tamantuksewu_',
@@ -559,3 +590,49 @@ export const siteData: SiteData = {
     },
   ],
 };
+
+/**
+ * Mencocokkan foto asli Taman Tuk Sewu berdasarkan nama fasilitas bila database belum mengisi image_url.
+ * Hanya memasangkan foto yang benar-benar sesuai; fasilitas tanpa foto asli tetap null.
+ */
+export function getMatchedFacilityMedia(
+  facilityName: string,
+  dbImageUrl: string | null
+): { src: string | null; alt: string; isMatchedLocal: boolean } {
+  if (dbImageUrl) {
+    return { src: dbImageUrl, alt: facilityName, isMatchedLocal: false };
+  }
+
+  const normalized = facilityName.toLowerCase();
+
+  if (normalized.includes('ember tumpah')) {
+    return {
+      src: '/images/gallery/ember-tumpah.jpg',
+      alt: 'Wahana Ember Tumpah dan kolam anak di Taman Tuk Sewu',
+      isMatchedLocal: true,
+    };
+  }
+  if (normalized.includes('bermain') || normalized.includes('playground')) {
+    return {
+      src: '/images/gallery/playground.jpg',
+      alt: 'Area Bermain Anak (Playground) di Taman Tuk Sewu',
+      isMatchedLocal: true,
+    };
+  }
+  if (normalized.includes('les renang')) {
+    return {
+      src: '/images/gallery/les-renang.jpg',
+      alt: 'Kegiatan Program Les Renang di Taman Tuk Sewu',
+      isMatchedLocal: true,
+    };
+  }
+  if (normalized.includes('kantin')) {
+    return {
+      src: '/images/facilities/kantin.jpg',
+      alt: 'Area Kantin dan jajanan pengunjung di Taman Tuk Sewu',
+      isMatchedLocal: true,
+    };
+  }
+
+  return { src: null, alt: facilityName, isMatchedLocal: false };
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Film, Maximize2, X } from 'lucide-react';
 import { useTukSewuData } from '../context/TukSewuDataContext';
+import { siteData } from '../data/siteData';
 import type { GalleryRecord } from '../types/database';
 import { MediaFrame } from '../components/MediaFrame';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
@@ -10,15 +11,45 @@ export function GalleryPage() {
   const [filter, setFilter] = useState<string>('all');
   const [selectedItem, setSelectedItem] = useState<GalleryRecord | null>(null);
 
-  const imageItems = useMemo(
-    () => gallery.data.filter((item) => item.mediaType !== 'video'),
+  const fallbackImageItems: GalleryRecord[] = useMemo(
+    () =>
+      siteData.gallery
+        .filter((item) => Boolean(item.imageSrc))
+        .map((item, idx) => ({
+          id: item.id,
+          title: item.title,
+          category: item.categoryLabel,
+          mediaType: 'image',
+          imageUrl: item.imageSrc,
+          caption: item.caption,
+          sortOrder: idx + 1,
+        })),
+    []
+  );
+
+  const imageItems = useMemo(() => {
+    const dbImages = gallery.data.filter((item) => item.mediaType !== 'video');
+    return dbImages.length > 0 ? dbImages : fallbackImageItems;
+  }, [gallery.data, fallbackImageItems]);
+
+  const dbVideoItems = useMemo(
+    () => gallery.data.filter((item) => item.mediaType === 'video' && item.imageUrl),
     [gallery.data]
   );
 
-  const videoItems = useMemo(
-    () => gallery.data.filter((item) => item.mediaType === 'video'),
-    [gallery.data]
-  );
+  const resolvedVideos = useMemo(() => {
+    if (dbVideoItems.length > 0) {
+      return dbVideoItems.map((video) => ({
+        id: video.id,
+        title: video.title,
+        caption: video.caption || '',
+        src: video.imageUrl || '',
+        poster: siteData.branding.heroPhotoSrc,
+        durationLabel: 'Video',
+      }));
+    }
+    return siteData.videos;
+  }, [dbVideoItems]);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(imageItems.map((i) => i.category).filter(Boolean)));
@@ -56,8 +87,8 @@ export function GalleryPage() {
           Galeri Foto &amp; Video Taman Tuk Sewu
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#475569]">
-          Dokumentasi visual resmi Taman Tuk Sewu yang diambil langsung dari tabel{' '}
-          <code className="font-mono text-xs text-[#0369A1]">gallery</code> di Supabase.
+          Dokumentasi foto dan video asli suasana Taman Tuk Sewu di Desa Susukan, Kecamatan
+          Sumbang, Kabupaten Banyumas.
         </p>
 
         {/* Filter Kategori Dinamis */}
@@ -112,14 +143,22 @@ export function GalleryPage() {
                 className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
               >
                 <div className="relative">
-                  <MediaFrame
-                    src={item.imageUrl}
-                    alt={item.title}
-                    title={item.title}
-                    isPlaceholder={false}
-                    frameLabel="URL foto belum tersedia"
-                    aspectClassName="aspect-[4/3]"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => item.imageUrl && setSelectedItem(item)}
+                    className="block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1]"
+                    aria-label={`Lihat detail foto ${item.title}`}
+                  >
+                    <MediaFrame
+                      src={item.imageUrl}
+                      alt={item.title}
+                      title={item.title}
+                      isPlaceholder={false}
+                      frameLabel="URL foto belum tersedia"
+                      objectFit={item.id === 'gal-gerbang' ? 'contain' : 'cover'}
+                      aspectClassName="aspect-[4/3]"
+                    />
+                  </button>
                   {item.imageUrl && (
                     <button
                       type="button"
@@ -159,24 +198,34 @@ export function GalleryPage() {
           </h2>
         </div>
 
-        {videoItems.length > 0 ? (
+        {resolvedVideos.length > 0 ? (
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {videoItems.map((video) => (
+            {resolvedVideos.map((video) => (
               <div
                 key={video.id}
                 className="overflow-hidden rounded-xl border border-slate-200 bg-white"
               >
-                {video.imageUrl ? (
-                  <video
-                    src={video.imageUrl}
-                    controls
-                    className="aspect-video w-full bg-slate-900 object-cover"
-                  />
-                ) : null}
+                <video
+                  src={video.src}
+                  poster={video.poster}
+                  controls
+                  muted
+                  playsInline
+                  preload="none"
+                  aria-label={video.title}
+                  className="aspect-video w-full bg-slate-900 object-contain"
+                />
                 <div className="p-4">
-                  <h3 className="font-display text-base font-bold text-[#0F172A]">{video.title}</h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-display text-base font-bold text-[#0F172A]">
+                      {video.title}
+                    </h3>
+                    <span className="font-mono text-xs font-medium text-[#0369A1]">
+                      {video.durationLabel}
+                    </span>
+                  </div>
                   {video.caption && (
-                    <p className="mt-1 text-xs text-[#475569]">{video.caption}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">{video.caption}</p>
                   )}
                 </div>
               </div>
@@ -256,7 +305,9 @@ export function GalleryPage() {
               alt={selectedItem.title}
               title={selectedItem.title}
               isPlaceholder={false}
-              aspectClassName="aspect-[16/10]"
+              objectFit="contain"
+              eager
+              aspectClassName="aspect-[4/3] sm:aspect-[16/10] max-h-[70vh]"
             />
             {selectedItem.caption && (
               <div className="border-t border-slate-200 bg-[#F8FAFC] px-5 py-3 text-xs text-[#475569]">

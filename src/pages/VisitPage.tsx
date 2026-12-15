@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ChevronDown, Clock, ExternalLink, MapPin, MessageCircle, Share2 } from 'lucide-react';
+import { ChevronDown, Clock, ExternalLink, MapPin, MessageCircle, Navigation, Share2 } from 'lucide-react';
 import { useTukSewuData } from '../context/TukSewuDataContext';
 import { siteData } from '../data/siteData';
 import { DraftTag } from '../components/DraftTag';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
+import { MediaFrame } from '../components/MediaFrame';
 
 export function VisitPage() {
   const { site_profile, operating_hours, social_links, refetchTable } = useTukSewuData();
@@ -87,29 +88,51 @@ export function VisitPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col items-center justify-center bg-gradient-to-br from-[#E0F2FE]/60 via-[#ECFEFF]/70 to-[#ECFDF5]/60 px-6 py-12 text-center">
-                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#0369A1]/20 bg-white text-[#0369A1]">
-                  <MapPin className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <p className="font-display text-lg font-bold text-[#0F172A]">
-                  Petunjuk Arah Google Maps
-                </p>
-                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#475569]">
-                  {profile.mapsUrl
-                    ? 'Klik tombol di bawah untuk membuka titik lokasi resmi langsung di Google Maps.'
-                    : 'Tautan Google Maps belum diisi pada tabel site_profile di Supabase.'}
-                </p>
-                {profile.mapsUrl && (
+              <div className="bg-gradient-to-br from-[#E0F2FE]/60 via-[#ECFEFF]/70 to-[#ECFDF5]/60 p-5 sm:p-6">
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-[#0F172A]">
+                      Lokasi Kami di Google Maps
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                      Gunakan peta interaktif di bawah atau tekan tombol untuk membuka rute di Google Maps.
+                    </p>
+                  </div>
                   <a
-                    href={profile.mapsUrl}
+                    href={profile.mapsUrl || siteData.contact.mapsDirectUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0369A1] to-[#0D9488] px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0369A1] to-[#0D9488] px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95 whitespace-nowrap shrink-0"
                   >
-                    <span>Buka Peta &amp; Rute Google Maps</span>
+                    <Navigation className="h-4 w-4" aria-hidden="true" />
+                    <span>Buka Petunjuk Arah</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   </a>
-                )}
+                </div>
+
+                <div className="mt-4 overflow-hidden rounded-xl border border-[#0369A1]/20 bg-white">
+                  <iframe
+                    title="Peta Lokasi Resmi Taman Tuk Sewu"
+                    src={siteData.contact.mapsEmbedUrl}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="aspect-[16/10] w-full min-h-[280px] border-0 sm:min-h-[340px]"
+                  />
+                </div>
+
+                <div className="mt-5">
+                  <p className="mb-2 text-xs font-semibold text-[#0D9488]">
+                    Tampak Depan Pintu Masuk Wisata Air Taman Tuk Sewu &amp; Playground
+                  </p>
+                  <MediaFrame
+                    src={siteData.branding.entranceBannerSrc}
+                    alt={siteData.branding.entranceBannerAlt}
+                    objectFit="contain"
+                    aspectClassName="aspect-[16/6]"
+                    className="rounded-xl border border-slate-200"
+                  />
+                </div>
               </div>
             </div>
           )}

@@ -42,12 +42,17 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-[#06B6D4]/25 bg-white/95 backdrop-blur-sm">
         <div className="h-1 w-full bg-gradient-to-r from-[#0369A1] via-[#06B6D4] via-[#10B981] to-[#F59E0B]" />
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-          {/* Zona 1: Wordmark */}
+          {/* Zona 1: Logo & Wordmark */}
           <Link
             to="/"
-            className="font-display text-lg font-extrabold tracking-tight text-[#0369A1] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0369A1]"
+            className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-[#0369A1] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0369A1]"
           >
-            {brandName}
+            <img
+              src="/images/branding/logo-taman-tuk-sewu.jpg"
+              alt={`Logo ${brandName}`}
+              className="h-9 w-12 rounded-md border border-slate-200 bg-white object-cover"
+            />
+            <span>{brandName}</span>
           </Link>
 
           {/* Zona 2: Tautan Navigasi */}
@@ -142,10 +147,20 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
-              <p className="font-display text-lg font-extrabold text-white">{brandName}</p>
-              <p className="mt-1 text-xs font-medium text-[#BAE6FD]">
-                {site_profile.data?.tagline || 'Wisata Pemandian Alam & Area Bermain Anak'}
-              </p>
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/branding/logo-taman-tuk-sewu.jpg"
+                  alt={`Logo ${brandName}`}
+                  loading="lazy"
+                  className="h-11 w-16 rounded-lg border border-white/25 bg-white object-cover"
+                />
+                <div>
+                  <p className="font-display text-lg font-extrabold text-white">{brandName}</p>
+                  <p className="text-xs font-medium text-[#BAE6FD]">
+                    {site_profile.data?.tagline || 'Wisata Pemandian Alam & Area Bermain Anak'}
+                  </p>
+                </div>
+              </div>
               <p className="mt-3 text-sm leading-relaxed text-white/90">
                 Pembelian tiket dilakukan langsung secara tunai di loket lokasi. Tanpa pemesanan
                 maupun pembayaran online.

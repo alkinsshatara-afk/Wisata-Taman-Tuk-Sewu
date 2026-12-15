@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTukSewuData } from '../context/TukSewuDataContext';
+import { getMatchedFacilityMedia } from '../data/siteData';
 import { MediaFrame } from '../components/MediaFrame';
 import { DraftTag } from '../components/DraftTag';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
@@ -49,44 +50,47 @@ export function FacilitiesPage() {
           />
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {facilities.data.map((facility, idx) => (
-              <article
-                key={facility.id}
-                className={`flex flex-col overflow-hidden rounded-xl border ${CARD_THEMES[idx % CARD_THEMES.length]}`}
-              >
-                <MediaFrame
-                  src={facility.imageUrl}
-                  alt={facility.name}
-                  title={facility.name}
-                  isPlaceholder={false}
-                  frameLabel="Foto fasilitas dari database belum tersedia"
-                  aspectClassName="aspect-[4/3]"
-                />
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-[#0369A1]">{facility.category}</span>
-                      <span className="font-mono text-[#475569]">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
+            {facilities.data.map((facility, idx) => {
+              const matchedMedia = getMatchedFacilityMedia(facility.name, facility.imageUrl);
+              return (
+                <article
+                  key={facility.id}
+                  className={`flex flex-col overflow-hidden rounded-xl border ${CARD_THEMES[idx % CARD_THEMES.length]}`}
+                >
+                  <MediaFrame
+                    src={matchedMedia.src}
+                    alt={matchedMedia.alt}
+                    title={facility.name}
+                    isPlaceholder={false}
+                    frameLabel="Dokumentasi foto fasilitas ini segera menyusul"
+                    aspectClassName="aspect-[4/3]"
+                  />
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#0369A1]">{facility.category}</span>
+                        <span className="font-mono text-[#475569]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <h2 className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
+                        {facility.name}
+                      </h2>
+                      {facility.description && (
+                        <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+                          {facility.description}
+                        </p>
+                      )}
                     </div>
-                    <h2 className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
-                      {facility.name}
-                    </h2>
-                    {facility.description && (
-                      <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                        {facility.description}
-                      </p>
-                    )}
-                  </div>
 
-                  <div className="mt-5 space-y-2.5 border-t border-slate-200/70 pt-4 text-xs">
-                    <p className="font-semibold text-[#0F172A]">{facility.detailInfo}</p>
-                    <DraftTag label="Tersedia · Data Resmi" tone="confirmed" />
+                    <div className="mt-5 space-y-2.5 border-t border-slate-200/70 pt-4 text-xs">
+                      <p className="font-semibold text-[#0F172A]">{facility.detailInfo}</p>
+                      <DraftTag label="Tersedia · Data Resmi" tone="confirmed" />
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
