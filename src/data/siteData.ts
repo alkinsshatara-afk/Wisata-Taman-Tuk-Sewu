@@ -276,7 +276,7 @@ export const siteData: SiteData = {
         { label: 'Akses Masuk', value: 'Termasuk tiket masuk reguler' },
       ],
       // Visual ilustrasi — ganti dengan foto resmi kolam mata air Taman Tuk Sewu
-      imageSrc: '/src/assets/images/tuksewu_hero_pool_1796103200134.jpg',
+      imageSrc: '/images/illustrations/kolam-mata-air-ilustrasi.jpg',
       imageAlt: 'Ilustrasi kolam renang mata air Taman Tuk Sewu yang jernih',
       isPlaceholderImage: true,
       accent: 'ocean',
@@ -347,7 +347,7 @@ export const siteData: SiteData = {
         'Kolam renang dengan aliran mata air alami pegunungan tanpa bahan kaporit yang jernih dan menyegarkan.',
       statusLabel: 'Tersedia · Terkonfirmasi',
       detailInfo: 'Air alami pegunungan tanpa kaporit',
-      imageSrc: '/src/assets/images/tuksewu_hero_pool_1796103200134.jpg',
+      imageSrc: '/images/illustrations/kolam-mata-air-ilustrasi.jpg',
       imageAlt: 'Ilustrasi kolam renang mata air Taman Tuk Sewu',
       isPlaceholderImage: true,
       accent: 'ocean',

@@ -1,21 +1,24 @@
+'use client';
+
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { useTukSewuData } from '../context/TukSewuDataContext';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Beranda', end: true },
-  { to: '/about', label: 'Tentang', end: false },
-  { to: '/attractions', label: 'Wahana', end: false },
-  { to: '/facilities', label: 'Fasilitas', end: false },
-  { to: '/tickets', label: 'Harga Tiket', end: false },
-  { to: '/gallery', label: 'Galeri', end: false },
-  { to: '/visit', label: 'Kunjungi Kami', end: false },
+  { href: '/', label: 'Beranda', exact: true },
+  { href: '/about', label: 'Tentang', exact: false },
+  { href: '/attractions', label: 'Wahana', exact: false },
+  { href: '/facilities', label: 'Fasilitas', exact: false },
+  { href: '/tickets', label: 'Harga Tiket', exact: false },
+  { href: '/gallery', label: 'Galeri', exact: false },
+  { href: '/visit', label: 'Kunjungi Kami', exact: false },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname() || '/';
   const { site_profile, social_links } = useTukSewuData();
 
   const brandName = site_profile.data?.siteName || 'Taman Tuk Sewu';
@@ -24,7 +27,7 @@ export function Layout({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [location.pathname]);
+  }, [pathname]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -44,7 +47,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           {/* Zona 1: Logo & Wordmark */}
           <Link
-            to="/"
+            href="/"
             className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-[#0369A1] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0369A1]"
           >
             <img
@@ -60,28 +63,30 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-label="Navigasi utama"
             className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#475569]"
           >
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#0369A1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0369A1] ${
+            {NAV_LINKS.map((item) => {
+              const isActive = item.exact
+                ? pathname === item.href
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#0369A1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0369A1] ${
                     isActive
                       ? 'font-semibold text-[#0369A1] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-gradient-to-r after:from-[#0369A1] after:to-[#06B6D4]'
                       : ''
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Zona 3: Aksi Utama + Tombol Menu Mobile */}
           <div className="flex items-center gap-3 shrink-0">
             <Link
-              to="/visit"
+              href="/visit"
               className="hidden lg:inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-[#0369A1] to-[#0D9488] px-4 py-2 text-xs font-semibold text-white transition-opacity duration-150 hover:opacity-90 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0369A1]"
             >
               Lokasi &amp; Rute
@@ -111,26 +116,28 @@ export function Layout({ children }: { children: ReactNode }) {
             className="border-t border-slate-200 bg-white px-4 pb-6 pt-3 lg:hidden"
           >
             <nav aria-label="Navigasi seluler" className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {NAV_LINKS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+              {NAV_LINKS.map((item) => {
+                const isActive = item.exact
+                  ? pathname === item.href
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-[#E0F2FE] font-semibold text-[#0369A1]'
                         : 'text-[#0F172A] hover:bg-[#F8FAFC]'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
             <div className="mt-4 border-t border-slate-200 pt-4">
               <Link
-                to="/tickets"
+                href="/tickets"
                 className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#0369A1] to-[#0D9488] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95"
               >
                 Cek Harga Tiket &amp; Jam Buka
@@ -171,9 +178,9 @@ export function Layout({ children }: { children: ReactNode }) {
               <h2 className="text-sm font-semibold text-[#FDE68A]">Halaman Informasi</h2>
               <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-white/90">
                 {NAV_LINKS.map((item) => (
-                  <li key={item.to}>
+                  <li key={item.href}>
                     <Link
-                      to={item.to}
+                      href={item.href}
                       className="transition-colors hover:text-[#67E8F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {item.label}
@@ -223,7 +230,15 @@ export function Layout({ children }: { children: ReactNode }) {
 
           <div className="mt-10 flex flex-col gap-2 border-t border-white/20 pt-6 text-xs text-white/80 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} {brandName}. Seluruh hak cipta dilindungi.</p>
-            <p>Website informasi resmi · Data tersinkronisasi dengan Supabase.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <span>Website informasi resmi · Data tersinkronisasi dengan Supabase.</span>
+              <Link
+                href="/admin/login"
+                className="underline decoration-white/40 underline-offset-2 hover:text-[#FDE68A]"
+              >
+                Portal Pengelola
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

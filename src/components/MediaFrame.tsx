@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Camera, ImageOff, Waves } from 'lucide-react';
 

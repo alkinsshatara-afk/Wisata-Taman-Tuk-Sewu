@@ -1,29 +1,23 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+'use client';
+
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, isSupabaseConfigured } from '@/utils/supabase/client';
 import type { Database } from '../types/supabase';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '';
-
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-
-if (!isSupabaseConfigured && import.meta.env.DEV) {
-  console.warn(
-    '[Supabase] VITE_SUPABASE_URL atau VITE_SUPABASE_ANON_KEY belum diatur di .env.local.'
-  );
-}
+export { isSupabaseConfigured };
 
 /**
- * Inisialisasi Supabase client untuk frontend (hanya menggunakan publishable/anon key).
- * Jangan pernah menggunakan service_role key di kode frontend.
+ * Supabase browser client wrapper untuk kompatibilitas service layer publik.
+ * Menggunakan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
  */
 export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
-  ? createClient<Database>(supabaseUrl, supabaseAnonKey)
+  ? createClient()
   : null;
 
 export function getSupabaseClient(): SupabaseClient<Database> {
   if (!supabase) {
     throw new Error(
-      'Konfigurasi Supabase belum lengkap. Pastikan VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY tersedia di .env.local.'
+      'Konfigurasi Supabase belum lengkap. Pastikan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY tersedia.'
     );
   }
   return supabase;
